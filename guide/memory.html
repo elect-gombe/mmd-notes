@@ -64,6 +64,23 @@ section{grid-template-columns:minmax(0,1fr)} @media (max-width:600px){section{ov
 .tldr{background:var(--a-soft);border-radius:10px;padding:14px 16px;display:grid;gap:6px}
 .tldr b{color:var(--a)}
 .tldr p{max-width:none}
+.live{display:grid;gap:10px;justify-items:center;margin:0}
+.live .shot canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:6px;opacity:0;transition:opacity .3s}
+.live .shot canvas.on{opacity:1}
+.live-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.live-jump{display:flex;gap:4px;flex-wrap:wrap}
+.live-num{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:13px;color:var(--muted);margin:0}
+.live-num b{font-family:var(--mono,ui-monospace,monospace);color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.live figcaption{max-width:34em}
+.shot{position:relative;margin:0 auto;max-width:340px;width:100%}
+.shot img{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px}
+figure{margin:0;display:grid;gap:6px} figcaption{font-size:13px;color:var(--muted);line-height:1.6}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row3 img{width:100%;height:auto;display:block;border-radius:6px;image-rendering:pixelated}
+.views{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#rbmask{position:absolute;left:0;right:0;bottom:0;border-radius:0 0 6px 6px;background:repeating-linear-gradient(135deg,var(--soft) 0 6px,var(--panel) 6px 12px);transition:top .2s}
+#rbline{position:absolute;left:-6px;right:-6px;height:2px;background:var(--a);transition:top .2s}
+@media (prefers-reduced-motion: reduce){#rbmask,#rbline{transition:none}}
 button[aria-pressed=true]{background:var(--a-soft);border-color:var(--a);color:var(--a)}
 
 .puz{display:grid;gap:10px}
@@ -99,6 +116,10 @@ button[aria-pressed=true]{background:var(--a-soft);border-color:var(--a);color:v
   <p>毎回書庫まで歩いていては仕事になりません。そこでCPUのすぐ脇に、最近使ったものの写しを置いておく小さな棚があります。これがキャッシュです。読みたいものが棚にあれば机と同じくらい速く、なければ書庫まで取りに行き、そのあいだCPUは手を止めて待ちます。</p>
   <svg viewBox="0 0 680 150" role="img" aria-label="読み出しにかかる時間の目安"><g id="lat"></g></svg>
   <p>やっかいなのは、この棚が64KBしかないことです。テクスチャ1枚が128KBあるので、4枚どころか1枚すら入りきりません。画素を塗るたびにテクスチャを読むと、棚からこぼれた分を書庫へ取りに行くことになり、それだけでCPU時間の1割以上を待ちに費やしていました。</p>
+  <figure><img src="img/textures.png" width="1048" height="256" alt="4枚のテクスチャ。髪、髪（抜き色入り）、肌、服" style="width:100%;height:auto;border-radius:6px"><figcaption>実際の4枚のテクスチャ。左から髪、髪（マゼンタが抜き色）、肌、服など。1枚が256×256で128KBあり、データキャッシュ64KBの倍あります。</figcaption></figure>
+  <p>そこで最後に、なめらかな色の変化しかない髪・頭・肌の3枚だけを128×128に縮めました。データ量が4分の1になり、キャッシュに収まりやすくなります。下の左が元の絵、真ん中が3枚だけ縮めた今の絵、右が4枚とも縮めた絵です。髪の縁がわずかに階段状になる程度で、服の模様は元のままです。</p>
+  <figure><img src="img/texhalf.png" alt="テクスチャを縮めない絵、3枚縮めた絵、4枚とも縮めた絵の比較" style="width:100%;height:auto;border-radius:6px;image-rendering:pixelated"><figcaption>左: 元　中: 髪・頭・肌だけ半分（今）　右: 4枚とも半分</figcaption></figure>
+
 </section>
 
 <section class="prose" aria-labelledby="h-policy">

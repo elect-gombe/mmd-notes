@@ -4,6 +4,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Shippori+Mincho:wght@400;600&display=swap">
 <style>nav.top{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;padding-bottom:8px;border-bottom:1px solid var(--line)}nav.top a{color:var(--muted);text-decoration:none}nav.top a:hover,nav.top a[aria-current]{color:var(--ink)}nav.top a[aria-current]{font-weight:600}.next{display:flex;justify-content:space-between;gap:12px;font-size:14px}.next a{color:var(--a,#178f6b)} section p:not(.note),header p.lead{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:16.5px;line-height:2;letter-spacing:.02em;max-width:36em} header p.lead{color:var(--ink);font-size:17px}section{grid-template-columns:minmax(0,1fr)} @media (max-width:600px){section{overflow-x:auto} section svg{width:620px;max-width:none}}</style>
+<style>.ushot{margin:0;display:grid;gap:6px}.ushot img{width:100%;max-width:588px;height:auto;image-rendering:pixelated;border-radius:6px}.ufull{display:grid;grid-template-columns:repeat(2,minmax(0,200px));gap:10px}.ufull figure{margin:0;display:grid;gap:4px}.ufull img{width:100%;height:auto;border-radius:6px}figcaption{font-size:13px;color:var(--muted)}</style>
 <style>
 /* layout: one reading column; the interactive pair (screen grid / texture) sits in the middle, measured facts below */
 :root{
@@ -98,6 +99,18 @@ code{font-family:var(--mono);font-size:.92em}
         <tr><td>488</td><td>6</td><td>u 23–29, v 0–14</td><td>u 37–43, v 25–28</td></tr>
       </tbody>
     </table></div>
+  </section>
+
+  <section class="box" aria-labelledby="h-shot">
+    <h2 id="h-shot">実際に出た点</h2>
+    <p>表の数は、絵の上ではこう見えます。どちらも左が元の描き方、右が facebits で判定を省いた絵で、該当する所を8倍に拡大しています。1792フレームでは髪の縁に3つ、439フレームでは2画素が縦に並んで、マゼンタの点が出ています。</p>
+    <figure class="ushot"><img src="img/magenta_1792.png" width="588" height="288" alt="1792フレームの拡大。左は元の絵、右は髪の縁にマゼンタの点が3つある"><figcaption>1792フレーム（左: 元　右: facebits）</figcaption></figure>
+    <figure class="ushot"><img src="img/magenta_439.png" width="588" height="288" alt="439フレームの拡大。左は元の絵、右に縦2画素のマゼンタの点"><figcaption>439フレーム（左: 元　右: facebits）</figcaption></figure>
+    <div class="ufull">
+      <figure><img src="img/magenta_full_1792.png" width="320" height="480" alt="1792フレームの全体。赤丸の中に点がある"><figcaption>1792フレーム全体（赤丸の中）</figcaption></figure>
+      <figure><img src="img/magenta_full_439.png" width="320" height="480" alt="439フレームの全体。赤丸の中に点がある"><figcaption>439フレーム全体（赤丸の中）</figcaption></figure>
+    </div>
+    <p>実寸では1〜3画素なので、動いている最中にはほとんど目に入りません。それでも、ダンス1周で130〜220画素ほど出るので、速さの差（0.2〜0.5%）と引き換えにはしないことにしました。</p>
   </section>
 
   <section class="box" aria-labelledby="h-end">

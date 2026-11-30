@@ -64,6 +64,23 @@ section{grid-template-columns:minmax(0,1fr)} @media (max-width:600px){section{ov
 .tldr{background:var(--a-soft);border-radius:10px;padding:14px 16px;display:grid;gap:6px}
 .tldr b{color:var(--a)}
 .tldr p{max-width:none}
+.live{display:grid;gap:10px;justify-items:center;margin:0}
+.live .shot canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:6px;opacity:0;transition:opacity .3s}
+.live .shot canvas.on{opacity:1}
+.live-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.live-jump{display:flex;gap:4px;flex-wrap:wrap}
+.live-num{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:13px;color:var(--muted);margin:0}
+.live-num b{font-family:var(--mono,ui-monospace,monospace);color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.live figcaption{max-width:34em}
+.shot{position:relative;margin:0 auto;max-width:340px;width:100%}
+.shot img{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px}
+figure{margin:0;display:grid;gap:6px} figcaption{font-size:13px;color:var(--muted);line-height:1.6}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row3 img{width:100%;height:auto;display:block;border-radius:6px;image-rendering:pixelated}
+.views{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#rbmask{position:absolute;left:0;right:0;bottom:0;border-radius:0 0 6px 6px;background:repeating-linear-gradient(135deg,var(--soft) 0 6px,var(--panel) 6px 12px);transition:top .2s}
+#rbline{position:absolute;left:-6px;right:-6px;height:2px;background:var(--a);transition:top .2s}
+@media (prefers-reduced-motion: reduce){#rbmask,#rbline{transition:none}}
 button[aria-pressed=true]{background:var(--a-soft);border-color:var(--a);color:var(--a)}
 </style>
 </head><body>
@@ -83,6 +100,13 @@ button[aria-pressed=true]{background:var(--a-soft);border-color:var(--a);color:v
   <p>送るのを待っていては時間がもったいないので、色の置き場は4本用意して使い回しています。CPUが1本を塗っているあいだに、塗り終わった別の1本はDMA（CPUの代わりにデータを運ぶ仕組み）が液晶へ運んでいきます。</p>
 </section>
 
+<section class="prose" aria-labelledby="h-real">
+  <h2 id="h-real">本物の1フレームで見る</h2>
+  <p>実際に描いた1フレームで、帯の進み方を見てみます。スライダーを動かすと、上から何本目の帯まで塗り終わったかが変わります。1本は30行、320×480の画面なら16本です。モデルのない場所に床が現れるのは、それぞれの帯の最後です。</p>
+  <div class="ctrl"><label for="rb">塗り終わった帯</label><input type="range" id="rb" min="0" max="16" value="9" step="1"><b id="rbv"></b></div>
+  <div class="shot"><img src="img/frame40.png" width="320" height="480" alt="床の上で踊る初音ミクの全身"><div id="rbmask"></div><div id="rbline"></div></div>
+</section>
+
 <section class="prose" aria-labelledby="h-steps">
   <h2 id="h-steps">三角形が画素になるまで</h2>
   <p>帯を塗る前に、下ごしらえをします。まず、モデルの頂点を1つずつ画面の座標へ写し、ついでに「この頂点はどの帯に入るか」も書き留めておきます。そのうえで、4,784枚の三角形を、いちばん上の頂点が入る帯の名簿に振り分けます。こうしておけば、ある帯を塗るときに、全部の三角形を調べ直さずに済みます。</p>
@@ -100,6 +124,10 @@ button[aria-pressed=true]{background:var(--a-soft);border-color:var(--a);color:v
   <h2 id="h-z">どちらが手前か</h2>
   <p>髪の毛の向こうに顔があり、顔の手前に手がある。重なり合った面のどれを見せるかは、Zバッファという表で決めます。画面の画素ごとに「今そこに描いてあるものの奥行き」を覚えておき、新しく塗ろうとする画素がそれより手前のときだけ、色を書き換えるのです。この方法なら、三角形をどんな順で塗っても前後関係が正しくなります。</p>
   <p>ただ、楽をしたぶんの代償もあります。奥のものを先に塗ってしまうと、あとから手前のもので塗り直すことになり、最初の手間は無駄になります。重い場面では、書いた画素の4割近くが後で上書きされていました。手前から順に塗るよう並べ替えてみたこともありますが、並べ替えにかかる手間の方が大きく、元に戻しました。</p>
+  <p>下は、同じ1フレームを3通りに見たものです。「奥行き」は、Zバッファに残った値を明るさにしたもので、手前ほど白く写ります。「重ね塗り」は、画素ごとに何回色を書いたかで、青が1回、緑が2回、黄が3回、赤は5回以上です。袖や胸元のように面が何枚も重なる所ほど、同じ画素を何度も塗り直しています。このフレームでは、書いた13万8千画素のうち5万5千画素が、あとで上書きされていました。</p>
+  <div class="views" role="group" aria-label="表示の切り替え"><button type="button" data-v="frame79" aria-pressed="true">色</button><button type="button" data-v="z79" aria-pressed="false">奥行き（Zバッファ）</button><button type="button" data-v="w79" aria-pressed="false">重ね塗り</button></div>
+  <div class="shot"><img id="zv" src="img/frame79.png" width="320" height="480" alt="同じフレームの色の画像"></div>
+
 </section>
 
 <section class="prose" aria-labelledby="h-loop">
@@ -163,6 +191,11 @@ function scan(){
   el('rect',{x:450,y:244,width:12,height:12,fill:'none',stroke:css('--line'),'stroke-dasharray':'2 2'},s); el('text',{x:468,y:255},s,'あとの帯で塗る画素');
 }
 function all(){bands();scan();}
+function rb(){const b=+document.getElementById('rb').value; document.getElementById('rbv').textContent=b+' / 16本';
+  const pct=b*30/480*100; document.getElementById('rbmask').style.top=pct+'%'; document.getElementById('rbline').style.top='calc('+pct+'% - 1px)'; document.getElementById('rbline').style.display=b===16?'none':'block';}
+document.getElementById('rb').addEventListener('input',rb); rb();
+const ALT={frame79:'同じフレームの色の画像',z79:'同じフレームの奥行き。手前ほど白い',w79:'同じフレームの重ね塗りの回数を色で示した画像'};
+document.querySelectorAll('.views button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.views button').forEach(x=>x.setAttribute('aria-pressed',x===b)); const im=document.getElementById('zv'); im.src='img/'+b.dataset.v+'.png'; im.alt=ALT[b.dataset.v];}));
 document.getElementById('bd').addEventListener('input',scan); all(); onTheme(all);
 </script>
 </body></html>
