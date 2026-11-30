@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>物理エンジン</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f3f5f4; --panel:#ffffff; --ink:#1b2321; --muted:#5b6866; --line:#d3dbd9; --soft:#e7eeec;
+  --a:#178f6b; --a-soft:#d6efe6; --b:#c2582c; --b-soft:#f6e1d6; --c:#3b6fb0; --c-soft:#dce7f5; --d:#8a6a14; --d-soft:#f3e9cc;
+  --sans:"IBM Plex Sans JP","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121817; --panel:#1a2120; --ink:#e3ebe9; --muted:#93a3a0; --line:#2d3836; --soft:#243030;
+  --a:#3fbf95; --a-soft:#1d3a31; --b:#e88a5c; --b-soft:#3d2a20; --c:#7aa6e0; --c-soft:#1f2c3d; --d:#d9b44f; --d-soft:#3a3218; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121817; --panel:#1a2120; --ink:#e3ebe9; --muted:#93a3a0; --line:#2d3836; --soft:#243030;
+  --a:#3fbf95; --a-soft:#1d3a31; --b:#e88a5c; --b-soft:#3d2a20; --c:#7aa6e0; --c-soft:#1f2c3d; --d:#d9b44f; --d-soft:#3a3218; color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px}
+.wrap{max-width:860px;margin:0 auto;display:grid;gap:20px}
+nav.top{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+nav.top a{color:var(--muted);text-decoration:none}
+nav.top a:hover,nav.top a[aria-current]{color:var(--ink)}
+nav.top a[aria-current]{font-weight:600}
+h1{font-size:1.55rem;font-weight:600;margin:0;text-wrap:balance}
+h2{font-size:1.12rem;font-weight:600;margin:0;text-wrap:balance}
+h3{font-size:1rem;font-weight:600;margin:0}
+p{margin:0;max-width:68ch}
+.lead{color:var(--muted)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:12px;min-width:0}
+.kind{font-size:12px;letter-spacing:.04em;color:var(--muted)}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:var(--sans);font-size:12px;fill:var(--ink)}
+svg .m{fill:var(--muted)} svg .mono{font-family:var(--mono);font-size:11.5px}
+.fx{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-family:var(--mono);font-size:12.5px;padding:2px 10px;border-radius:999px;background:var(--a-soft);color:var(--a)}
+.pill.b{background:var(--b-soft);color:var(--b)} .pill.c{background:var(--c-soft);color:var(--c)} .pill.n{background:var(--soft);color:var(--muted)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--muted);white-space:nowrap}
+td.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+code{font-family:var(--mono);font-size:.9em}
+.note{font-size:13px;color:var(--muted)}
+.ctrl{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.ctrl input[type=range]{flex:1;min-width:140px}
+.ctrl b{font-family:var(--mono);font-weight:500;color:var(--ink);min-width:4.5em;text-align:right}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:6px;text-decoration:none;color:var(--ink)}
+.card:hover{border-color:var(--muted)}
+.card b{font-size:1.02rem} .card span{color:var(--muted);font-size:13.5px;line-height:1.6}
+ol,ul{margin:0;padding-left:1.3em;display:grid;gap:4px;max-width:68ch}
+.next{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.next a{color:var(--a)}
+button{font:inherit;font-size:13.5px;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+section{grid-template-columns:minmax(0,1fr)} @media (max-width:600px){section{overflow-x:auto} section svg{width:620px;max-width:none}}
+button[aria-pressed=true]{background:var(--a-soft);border-color:var(--a);color:var(--a)}
+</style>
+</head><body>
+<div class="wrap">
+<nav class="top" aria-label="ページ"><a href="index.html">全体像</a><a href="render.html">レンダリング</a><a href="memory.html">メモリマップ</a><a href="physics.html" aria-current="page">物理エンジン</a><a href="profile.html">プロファイル</a><a href="optimize.html">最適化</a><a href="uv.html">UVのはみ出し</a></nav>
+
+<header style="display:grid;gap:8px">
+  <h1>物理エンジン</h1>
+  <p class="lead">ツインテールやスカートが揺れるのは、剛体の物理演算です。PCのMMDやthree.jsが使うBullet物理エンジンと同じ考え方を、マイコン向けに小さく書き直しました。</p>
+</header>
+
+<section aria-labelledby="h-what">
+  <h2 id="h-what">動かしているもの</h2>
+  <div class="tbl"><table>
+    <tr><th>剛体</th><td class="n">45個</td><td>髪・スカート・ネクタイなど揺れるもの27個と、骨にくっついて動くもの18個。形は球・カプセル・箱</td></tr>
+    <tr><th>関節</th><td class="n">27個</td><td>剛体どうしをつなぐ。位置は固定、角度は範囲とバネつき（6自由度バネ）</td></tr>
+    <tr><th>衝突の組</th><td class="n">487組</td><td>当たる可能性のある剛体の組。毎ステップ、近いものだけ当たりを調べる</td></tr>
+  </table></div>
+</section>
+
+<section aria-labelledby="h-step">
+  <h2 id="h-step">1ステップの中身</h2>
+  <ol>
+    <li><b>力</b>: 重力と空気抵抗で、揺れる剛体の速度を変える</li>
+    <li><b>関節の条件</b>: 「この2つの剛体の、この点どうしは離れない」「この角度は範囲内」を、条件の行（行列の1行）として並べる</li>
+    <li><b>衝突</b>: 近い組について、カプセル同士の最近点を求め、めり込んでいたら「押し返す」条件の行と、摩擦の行を2本足す</li>
+    <li><b>ソルバー</b>: 条件の行を1本ずつ、速度を少し直しては次へ、を10周くり返す（逐次インパルス法）</li>
+    <li><b>めり込みの補正</b>: 位置だけを動かす別の速度で、めり込みを5周かけて押し戻す</li>
+    <li><b>積分</b>: 速度で位置と回転（四元数）を進める</li>
+  </ol>
+  <p>これを1/60秒ごとに行います。1/30秒のフレームなら1フレームに2ステップです。以前は three.js と同じ1/65秒刻みで、ときどき3ステップ目が入っていました。</p>
+</section>
+
+<section aria-labelledby="h-iter">
+  <div class="kind">動かして確かめる</div>
+  <h2 id="h-iter">反復回数と「伸び」</h2>
+  <p>ソルバーは条件を1本ずつ直すので、1本を直すと隣の条件が少しずれます。周回を重ねるほど全体が正しい形に近づきます。下の鎖は髪の毛の束のつもりです。付け根を左右に振っています。反復回数を減らすと、関節が伸びて鎖がだらりと長くなるのが分かります。1回だと2倍近く、10回で約1割まで縮みます。</p>
+  <p class="note">分かりやすくするため、重力を強め、1回に直す量を半分にし、先端側から直す（伝わりにくい）順にしています。実際のエンジンは10回でほとんど伸びません。</p>
+  <div class="ctrl"><label for="it">反復回数</label><input type="range" id="it" min="1" max="20" value="10" step="1"><b id="itv"></b></div>
+  <canvas id="chain" width="680" height="380" style="width:100%;height:auto;display:block;background:var(--soft);border-radius:8px" aria-label="反復回数で伸び方が変わる鎖"></canvas>
+  <p class="note" id="stretch"></p>
+</section>
+
+<section aria-labelledby="h-time">
+  <h2 id="h-time">時間の内訳</h2>
+  <p>1フレームあたり、コアごとの時間です（実機でサイクルカウンタを使って測定）。いちばん重いのはソルバーで、次がめり込みの補正です。</p>
+  <svg id="ptime" viewBox="0 0 680 120" role="img" aria-label="物理の処理ごとの時間"></svg>
+</section>
+
+<section aria-labelledby="h-island">
+  <h2 id="h-island">2つのコアで分ける: 島</h2>
+  <p>関節でつながった剛体のまとまりを「島」と呼びます。島どうしは互いに影響しないので、別々のコアで同時に解けます。このモデルでは島が11個（右の髪、左の髪、スカートの各部分など）。起動時に、条件の行の数が釣り合うように2組に分けます。</p>
+  <p>ただし、組をまたぐ衝突（たとえば右の髪と左のスカート）は捨てています。分け方を変えると捨てる衝突が変わり、揺れ方が変わるので、分け方はそのままにしています。</p>
+</section>
+
+<section aria-labelledby="h-fast">
+  <h2 id="h-fast">速くするためにしたこと</h2>
+  <ul>
+    <li>割り算と平方根は、ESP32-S3の「逆数の近似」命令とニュートン法2回で置き換え（ソフトウェアの割り算は約70サイクル）</li>
+    <li>条件の行を種類ごとに専用の計算に分け、0になる項を最初から省く（結果は同じ）</li>
+    <li>IKの三角関数をなくす</li>
+    <li>左右の足のIKを2コアで同時に</li>
+    <li>刻みを1/60秒に（見た目がわずかに変わるので確認して採用）。物理 3.05 → 2.81ms</li>
+  </ul>
+</section>
+
+<div class="next"><a href="memory.html">← メモリマップ</a><a href="profile.html">プロファイル →</a></div>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const el=(n,a,p,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e;};
+const onTheme=f=>{matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',f);new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});};
+
+let iters=10;
+function ptime(){
+  const s=document.getElementById('ptime'); s.innerHTML='';
+  const parts=[['ソルバー',1.07,1.25],['めり込み補正',0.51,0.59],['関節の行',0.46,0.59],['衝突',0.39,0.53],['積分他',0.06,0.07]];
+  const sc=200; ['コア0','コア1'].forEach((c,ci)=>{const y=10+ci*44; el('text',{x:8,y:y+19},s,c); let x=60;
+    parts.forEach(([l,a,b],i)=>{const v=ci?b:a, w=v*sc; el('rect',{x:x,y:y,width:w,height:28,fill:i===0?css('--c-soft'):css('--soft'),stroke:i===0?css('--c'):css('--line')},s); if(w>60) el('text',{x:x+w/2,y:y+18,'text-anchor':'middle'},s,l+' '+v.toFixed(2)); x+=w;});
+  });
+  el('text',{x:60,y:110,class:'m'},s,'単位 ms、1フレームあたり（物理2ステップ分）');
+}
+const N=12, L=9, GRAV=0.45, K=0.5; let hist=[];
+let P=[], Q=[], t=0;
+function reset(){P=[];Q=[];for(let i=0;i<=N;i++){P.push([340,30+i*L]);Q.push([340,30+i*L]);}}
+reset();
+function step(){
+  t+=1/60; const ax=340+55*Math.sin(t*2.6);
+  for(let i=1;i<=N;i++){const p=P[i],q=Q[i]; const vx=(p[0]-q[0])*0.99, vy=(p[1]-q[1])*0.99; Q[i]=[p[0],p[1]]; P[i]=[p[0]+vx, p[1]+vy+GRAV];}
+  P[0]=[ax,30]; Q[0]=[ax,30];
+  for(let k=0;k<iters;k++) for(let i=N-1;i>=0;i--){const a=P[i],b=P[i+1]; const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1e-6; const e=(d-L)/d*K;
+    if(i===0){b[0]-=dx*e; b[1]-=dy*e;} else {a[0]+=dx*e*0.5;a[1]+=dy*e*0.5;b[0]-=dx*e*0.5;b[1]-=dy*e*0.5;}}
+}
+function render(){
+  const c=document.getElementById('chain'), g=c.getContext('2d'); g.clearRect(0,0,c.width,c.height);
+  g.strokeStyle=css('--c'); g.lineWidth=3; g.beginPath(); P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.stroke();
+  g.fillStyle=css('--c'); P.forEach(p=>{g.beginPath();g.arc(p[0],p[1],4,0,7);g.fill();});
+  g.fillStyle=css('--ink'); g.fillRect(P[0][0]-14,24,28,6);
+  let len=0; for(let i=0;i<N;i++) len+=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);
+  hist.push(len/(N*L)-1); if(hist.length>120) hist.shift(); const avg=hist.reduce((a,b)=>a+b,0)/hist.length;
+  document.getElementById('stretch').textContent='鎖の伸び（直近2秒の平均） '+Math.round(avg*100)+'%　本来の長さ '+(N*L);
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(){step(); render(); if(!reduce) requestAnimationFrame(loop);}
+document.getElementById('it').addEventListener('input',e=>{iters=+e.target.value; hist=[]; document.getElementById('itv').textContent=iters+'回'; if(reduce){for(let k=0;k<120;k++)step(); render();}});
+document.getElementById('itv').textContent=iters+'回';
+ptime(); onTheme(()=>{ptime(); render();});
+if(reduce){for(let k=0;k<120;k++)step(); render();} else loop();
+</script>
+</body></html>

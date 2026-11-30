@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>レンダリング</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f3f5f4; --panel:#ffffff; --ink:#1b2321; --muted:#5b6866; --line:#d3dbd9; --soft:#e7eeec;
+  --a:#178f6b; --a-soft:#d6efe6; --b:#c2582c; --b-soft:#f6e1d6; --c:#3b6fb0; --c-soft:#dce7f5; --d:#8a6a14; --d-soft:#f3e9cc;
+  --sans:"IBM Plex Sans JP","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121817; --panel:#1a2120; --ink:#e3ebe9; --muted:#93a3a0; --line:#2d3836; --soft:#243030;
+  --a:#3fbf95; --a-soft:#1d3a31; --b:#e88a5c; --b-soft:#3d2a20; --c:#7aa6e0; --c-soft:#1f2c3d; --d:#d9b44f; --d-soft:#3a3218; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121817; --panel:#1a2120; --ink:#e3ebe9; --muted:#93a3a0; --line:#2d3836; --soft:#243030;
+  --a:#3fbf95; --a-soft:#1d3a31; --b:#e88a5c; --b-soft:#3d2a20; --c:#7aa6e0; --c-soft:#1f2c3d; --d:#d9b44f; --d-soft:#3a3218; color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px}
+.wrap{max-width:860px;margin:0 auto;display:grid;gap:20px}
+nav.top{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+nav.top a{color:var(--muted);text-decoration:none}
+nav.top a:hover,nav.top a[aria-current]{color:var(--ink)}
+nav.top a[aria-current]{font-weight:600}
+h1{font-size:1.55rem;font-weight:600;margin:0;text-wrap:balance}
+h2{font-size:1.12rem;font-weight:600;margin:0;text-wrap:balance}
+h3{font-size:1rem;font-weight:600;margin:0}
+p{margin:0;max-width:68ch}
+.lead{color:var(--muted)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:12px;min-width:0}
+.kind{font-size:12px;letter-spacing:.04em;color:var(--muted)}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:var(--sans);font-size:12px;fill:var(--ink)}
+svg .m{fill:var(--muted)} svg .mono{font-family:var(--mono);font-size:11.5px}
+.fx{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-family:var(--mono);font-size:12.5px;padding:2px 10px;border-radius:999px;background:var(--a-soft);color:var(--a)}
+.pill.b{background:var(--b-soft);color:var(--b)} .pill.c{background:var(--c-soft);color:var(--c)} .pill.n{background:var(--soft);color:var(--muted)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--muted);white-space:nowrap}
+td.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+code{font-family:var(--mono);font-size:.9em}
+.note{font-size:13px;color:var(--muted)}
+.ctrl{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.ctrl input[type=range]{flex:1;min-width:140px}
+.ctrl b{font-family:var(--mono);font-weight:500;color:var(--ink);min-width:4.5em;text-align:right}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:6px;text-decoration:none;color:var(--ink)}
+.card:hover{border-color:var(--muted)}
+.card b{font-size:1.02rem} .card span{color:var(--muted);font-size:13.5px;line-height:1.6}
+ol,ul{margin:0;padding-left:1.3em;display:grid;gap:4px;max-width:68ch}
+.next{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.next a{color:var(--a)}
+button{font:inherit;font-size:13.5px;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+section{grid-template-columns:minmax(0,1fr)} @media (max-width:600px){section{overflow-x:auto} section svg{width:620px;max-width:none}}
+button[aria-pressed=true]{background:var(--a-soft);border-color:var(--a);color:var(--a)}
+</style>
+</head><body>
+<div class="wrap">
+<nav class="top" aria-label="ページ"><a href="index.html">全体像</a><a href="render.html" aria-current="page">レンダリング</a><a href="memory.html">メモリマップ</a><a href="physics.html">物理エンジン</a><a href="profile.html">プロファイル</a><a href="optimize.html">最適化</a><a href="uv.html">UVのはみ出し</a></nav>
+
+<header style="display:grid;gap:8px">
+  <h1>レンダリング</h1>
+  <p class="lead">GPUのないマイコンで、三角形を1画素ずつ塗るまで。キーワードは「帯（バンド）」「Zバッファ」「1行ずつ」です。</p>
+</header>
+
+<section aria-labelledby="h-band">
+  <div class="kind">なぜ帯に分けるか</div>
+  <h2 id="h-band">画面全体を持てないので、横に区切る</h2>
+  <p>320×480の画面を丸ごと持つと、色が300KB、奥行き（Zバッファ）がさらに300KB要ります。速い内部RAMは自由に使えるのが160KBほどしかありません。そこで画面を30行ずつの帯に分け、帯1本ぶん（色19KB＋奥行き19KB）だけを内部RAMに置いて、上から順に塗っては液晶へ送ります。</p>
+  <svg viewBox="0 0 680 200" role="img" aria-label="画面を帯に分けて順に塗り、送る">
+    <g id="bands"></g>
+  </svg>
+  <p class="note">色のバッファは4本を順に使い回します。1本を塗っているあいだに、塗り終わった別の1本をDMA（CPUを使わない転送）が液晶へ送ります。</p>
+</section>
+
+<section aria-labelledby="h-steps">
+  <div class="kind">手順</div>
+  <h2 id="h-steps">三角形が画素になるまで</h2>
+  <ol>
+    <li><b>頂点を画面へ</b>: 頂点ごとに、骨の行列×射影で画面座標と奥行きを出す。ついでに「どの帯に入るか」も記録</li>
+    <li><b>帯へ振り分け</b>: 三角形を、いちばん上の頂点が入る帯の名簿に入れる（計数ソート、2コアで分担）</li>
+    <li><b>捨てる</b>: 裏向き（外積の符号）と画面外の三角形は塗らない。約半分がここで消える</li>
+    <li><b>準備</b>: 頂点を画素の格子に丸め、上から順に並べ、左右の辺の傾きとテクスチャ・奥行きの傾きを解く</li>
+    <li><b>1行ずつ塗る</b>: 帯の中の各行で、左端から右端まで画素を塗る</li>
+    <li><b>続きは次の帯へ</b>: 帯の下端で塗り終わらない三角形は、状態を保存して次の帯で続きを塗る</li>
+  </ol>
+</section>
+
+<section aria-labelledby="h-demo">
+  <div class="kind">動かして確かめる</div>
+  <h2 id="h-demo">帯をまたぐ三角形</h2>
+  <p>スライダーで今塗っている帯を動かしてください。三角形は、最初に掛かる帯で準備され、その帯の行だけを塗ります。残りは「続き」として保存され、次の帯で同じ状態から再開します。</p>
+  <div class="ctrl"><label for="bd">塗っている帯</label><input type="range" id="bd" min="0" max="3" value="1" step="1"><b id="bdv"></b></div>
+  <svg id="scan" viewBox="0 0 680 280" role="img" aria-label="帯ごとに塗られる三角形の行"></svg>
+</section>
+
+<section aria-labelledby="h-z">
+  <div class="kind">前後の判定</div>
+  <h2 id="h-z">Zバッファ</h2>
+  <p>画素ごとに「今そこに描いてあるものの奥行き」を16ビットで覚えておきます。新しい画素の奥行きの方が小さい（手前）ときだけ色を書きます。三角形をどんな順で塗っても前後が正しくなるので、並べ替えが要りません。</p>
+  <p>ただし、奥のものを先に塗ると、あとから手前のもので塗り直すことになり、その分は無駄です。重いシーンでは、書いた画素の約4割があとで上書きされていました。手前から塗るよう並べ替える案も試しましたが、並べ替えの手間の方が大きく、採りませんでした。</p>
+</section>
+
+<section aria-labelledby="h-loop">
+  <div class="kind">いちばん回る場所</div>
+  <h2 id="h-loop">画素ループの中身</h2>
+  <p>重いシーンでは1フレームに約23万画素を調べます。1画素あたりの命令数がそのまま速さに効きます。</p>
+  <div class="tbl"><table>
+    <tr><th>順</th><th>やること</th><th>隠れる画素</th><th>見える画素</th></tr>
+    <tr><td>1</td><td>奥行きを1画素分進め、Zバッファの値を読む</td><td>○</td><td>○</td></tr>
+    <tr><td>2</td><td>テクスチャ座標（u, v）を1画素分進める</td><td>○</td><td>○</td></tr>
+    <tr><td>3</td><td>手前か比べる。奥なら次の画素へ</td><td>○</td><td>○</td></tr>
+    <tr><td>4</td><td>u, v を整数にし、テクスチャの番地を計算して色を読む</td><td></td><td>○</td></tr>
+    <tr><td>5</td><td>透明（抜き色）なら書かない（抜き色を含むテクスチャだけ）</td><td></td><td>○</td></tr>
+    <tr><td>6</td><td>奥行きと色を書く</td><td></td><td>○</td></tr>
+    <tr><td></td><td>命令数</td><td class="n">7</td><td class="n">17〜18</td></tr>
+  </table></div>
+  <p>テクスチャは起動時に液晶のバイト順へ並べ替えてあるので、読んだ値をそのまま書けます。ループはアセンブリで書き、繰り返し回数に行の画素数をそのまま使っています。</p>
+</section>
+
+<section aria-labelledby="h-two">
+  <div class="kind">2コア</div>
+  <h2 id="h-two">2つのコアで1本の帯を塗る</h2>
+  <p>帯の名簿を、2つのコアが8個ずつ取り合って塗ります。大きい三角形に当たったコアは取る回数が減るだけなので、負担が自然に釣り合います。さらに、コア0が帯を液晶へ送る準備をしているあいだに、コア1は次の帯を先に塗り始めます。</p>
+  <p>2つのコアは同じZバッファに同時に書きます。同じ画素を同じ瞬間に書くとまれに結果が入れ替わりますが、見た目には分からない程度なので、ロックなしで速さを優先しています。</p>
+</section>
+
+<section aria-labelledby="h-floor">
+  <div class="kind">背景</div>
+  <h2 id="h-floor">床</h2>
+  <p>床はポリゴンではなく、帯を塗り終わったあとに「Zバッファが空のままの画素」を、床の平面の式から直接塗ります。16画素（今の設定では32画素）ごとに正確な座標を割り算で出し、その間は直線で補間します。市松模様の色が変わる位置を先に計算して、同じ色をまとめて塗ります。</p>
+</section>
+
+<div class="next"><a href="index.html">← 全体像</a><a href="memory.html">メモリマップ →</a></div>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const el=(n,a,p,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e;};
+const onTheme=f=>{matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',f);new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});};
+
+function bands(){
+  const g=document.getElementById('bands'); g.innerHTML='';
+  const n=6, x=40, w=150, h=24;
+  for(let i=0;i<n;i++){ const y=10+i*(h+4); const k=i<2?'--a':i===2?'--d':'--soft';
+    el('rect',{x:x,y:y,width:w,height:h,fill:k==='--soft'?css('--soft'):css(k+'-soft'),stroke:k==='--soft'?css('--line'):css(k)},g);
+    el('text',{x:x+w/2,y:y+16,'text-anchor':'middle',class:i>2?'m':''},g,i<2?'送信済み':i===2?'塗っている':'これから'); }
+  el('text',{x:x,y:190,class:'m'},g,'画面（帯 × 16本）');
+  const bx=280; const bufs=[['塗る','--d'],['送信待ち','--a'],['送信中','--a'],['空き','--soft']];
+  bufs.forEach(([t,k],i)=>{const y=20+i*40; el('rect',{x:bx,y:y,width:120,height:30,rx:4,fill:k==='--soft'?css('--soft'):css(k+'-soft'),stroke:k==='--soft'?css('--line'):css(k)},g); el('text',{x:bx+60,y:y+20,'text-anchor':'middle'},g,'バッファ'+(i+1)+' '+t);});
+  el('rect',{x:460,y:60,width:150,height:110,rx:6,fill:'none',stroke:css('--muted')},g); el('text',{x:535,y:120,'text-anchor':'middle'},g,'液晶');
+  el('line',{x1:400,y1:115,x2:455,y2:115,stroke:css('--a'),'stroke-width':2},g); el('text',{x:428,y:108,'text-anchor':'middle',class:'m'},g,'DMA');
+}
+function scan(){
+  const b=+document.getElementById('bd').value; document.getElementById('bdv').textContent='帯'+(b+1);
+  const s=document.getElementById('scan'); s.innerHTML='';
+  const G=14, cols=30, rows=16, ox=20, oy=12, bh=4;
+  const T=[[4,1.5],[27,7],[12,15]];
+  for(let r=0;r<rows;r++){ const band=Math.floor(r/bh);
+    for(let c=0;c<cols;c++) el('rect',{x:ox+c*G,y:oy+r*G,width:G,height:G,fill:band===b?css('--soft'):'none',stroke:css('--line'),'stroke-width':0.5},s); }
+  for(let k=0;k<=rows/bh;k++) el('line',{x1:ox,y1:oy+k*bh*G,x2:ox+cols*G,y2:oy+k*bh*G,stroke:css('--muted'),'stroke-width':1.2},s);
+  const edge=(y)=>{const xs=[]; for(const [i,j] of [[0,1],[1,2],[2,0]]){const p=T[i],q=T[j]; const lo=Math.min(p[1],q[1]),hi=Math.max(p[1],q[1]); if(y<lo||y>hi||p[1]===q[1])continue; xs.push(p[0]+(q[0]-p[0])*(y-p[1])/(q[1]-p[1]));} return xs;};
+  for(let r=0;r<rows;r++){ const xs=edge(r+0.5); if(xs.length<2) continue; const band=Math.floor(r/bh);
+    const sx=Math.ceil(Math.min(...xs)-0.5), ex=Math.floor(Math.max(...xs)-0.5);
+    for(let c=sx;c<=ex;c++){ const done=band<b, now=band===b;
+      el('rect',{x:ox+c*G+1,y:oy+r*G+1,width:G-2,height:G-2,fill:now?css('--a'):done?css('--a-soft'):'none',stroke:now||done?'none':css('--line'),'stroke-dasharray':'2 2',opacity:now?0.85:1},s);} }
+  el('polygon',{points:T.map(p=>(ox+p[0]*G)+','+(oy+p[1]*G)).join(' '),fill:'none',stroke:css('--ink'),'stroke-width':1.5},s);
+  const top=Math.floor(Math.min(...T.map(p=>p[1]))/bh), bot=Math.floor((Math.max(...T.map(p=>p[1]))-0.01)/bh);
+  const msg = b<top?'まだ掛からない（名簿にも入っていない）': b===top?'この帯で準備し、この帯の行を塗る。残りは「続き」として保存': b<=bot?'保存した続きから、この帯の行を塗る': '塗り終わって、続きは捨てられた';
+  el('text',{x:450,y:40},s,'帯'+(b+1)+':'); 
+  const words=msg.match(/.{1,14}/g); words.forEach((w,i)=>el('text',{x:450,y:62+i*20,class:'m'},s,w));
+  el('rect',{x:450,y:200,width:12,height:12,fill:css('--a')},s); el('text',{x:468,y:211},s,'この帯で塗る画素');
+  el('rect',{x:450,y:222,width:12,height:12,fill:css('--a-soft')},s); el('text',{x:468,y:233},s,'前の帯で塗った画素');
+  el('rect',{x:450,y:244,width:12,height:12,fill:'none',stroke:css('--line'),'stroke-dasharray':'2 2'},s); el('text',{x:468,y:255},s,'あとの帯で塗る画素');
+}
+function all(){bands();scan();}
+document.getElementById('bd').addEventListener('input',scan); all(); onTheme(all);
+</script>
+</body></html>

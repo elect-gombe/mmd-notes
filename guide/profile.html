@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>プロファイル</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f3f5f4; --panel:#ffffff; --ink:#1b2321; --muted:#5b6866; --line:#d3dbd9; --soft:#e7eeec;
+  --a:#178f6b; --a-soft:#d6efe6; --b:#c2582c; --b-soft:#f6e1d6; --c:#3b6fb0; --c-soft:#dce7f5; --d:#8a6a14; --d-soft:#f3e9cc;
+  --sans:"IBM Plex Sans JP","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121817; --panel:#1a2120; --ink:#e3ebe9; --muted:#93a3a0; --line:#2d3836; --soft:#243030;
+  --a:#3fbf95; --a-soft:#1d3a31; --b:#e88a5c; --b-soft:#3d2a20; --c:#7aa6e0; --c-soft:#1f2c3d; --d:#d9b44f; --d-soft:#3a3218; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121817; --panel:#1a2120; --ink:#e3ebe9; --muted:#93a3a0; --line:#2d3836; --soft:#243030;
+  --a:#3fbf95; --a-soft:#1d3a31; --b:#e88a5c; --b-soft:#3d2a20; --c:#7aa6e0; --c-soft:#1f2c3d; --d:#d9b44f; --d-soft:#3a3218; color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px}
+.wrap{max-width:860px;margin:0 auto;display:grid;gap:20px}
+nav.top{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+nav.top a{color:var(--muted);text-decoration:none}
+nav.top a:hover,nav.top a[aria-current]{color:var(--ink)}
+nav.top a[aria-current]{font-weight:600}
+h1{font-size:1.55rem;font-weight:600;margin:0;text-wrap:balance}
+h2{font-size:1.12rem;font-weight:600;margin:0;text-wrap:balance}
+h3{font-size:1rem;font-weight:600;margin:0}
+p{margin:0;max-width:68ch}
+.lead{color:var(--muted)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:12px;min-width:0}
+.kind{font-size:12px;letter-spacing:.04em;color:var(--muted)}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:var(--sans);font-size:12px;fill:var(--ink)}
+svg .m{fill:var(--muted)} svg .mono{font-family:var(--mono);font-size:11.5px}
+.fx{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-family:var(--mono);font-size:12.5px;padding:2px 10px;border-radius:999px;background:var(--a-soft);color:var(--a)}
+.pill.b{background:var(--b-soft);color:var(--b)} .pill.c{background:var(--c-soft);color:var(--c)} .pill.n{background:var(--soft);color:var(--muted)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--muted);white-space:nowrap}
+td.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+code{font-family:var(--mono);font-size:.9em}
+.note{font-size:13px;color:var(--muted)}
+.ctrl{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.ctrl input[type=range]{flex:1;min-width:140px}
+.ctrl b{font-family:var(--mono);font-weight:500;color:var(--ink);min-width:4.5em;text-align:right}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:6px;text-decoration:none;color:var(--ink)}
+.card:hover{border-color:var(--muted)}
+.card b{font-size:1.02rem} .card span{color:var(--muted);font-size:13.5px;line-height:1.6}
+ol,ul{margin:0;padding-left:1.3em;display:grid;gap:4px;max-width:68ch}
+.next{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.next a{color:var(--a)}
+button{font:inherit;font-size:13.5px;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+section{grid-template-columns:minmax(0,1fr)} @media (max-width:600px){section{overflow-x:auto} section svg{width:620px;max-width:none}}
+button[aria-pressed=true]{background:var(--a-soft);border-color:var(--a);color:var(--a)}
+</style>
+</head><body>
+<div class="wrap">
+<nav class="top" aria-label="ページ"><a href="index.html">全体像</a><a href="render.html">レンダリング</a><a href="memory.html">メモリマップ</a><a href="physics.html">物理エンジン</a><a href="profile.html" aria-current="page">プロファイル</a><a href="optimize.html">最適化</a><a href="uv.html">UVのはみ出し</a></nav>
+
+<header style="display:grid;gap:8px">
+  <h1>プロファイル</h1>
+  <p class="lead">「たぶんここが遅い」という勘は、よく外れます。速くする前に、どこに時間を使っているかを測ります。ここでは4つの道具と、実際にはまった罠を紹介します。</p>
+</header>
+
+<section aria-labelledby="h-tools">
+  <h2 id="h-tools">4つの道具</h2>
+  <div class="cards">
+    <div class="card"><b>段階ごとの時間</b><span>各段階の前後で時刻を取り、1秒ごとに平均を出力。「物理 3.0ms、生成 8.6ms」のように、大まかな内訳が分かる。</span></div>
+    <div class="card"><b>サンプリング</b><span>20〜100µsごとのタイマー割り込みで、両コアが今どの命令を実行しているかを記録。どの関数・どの行に時間を使っているかが分かる。</span></div>
+    <div class="card"><b>サイクルカウンタ</b><span>CPUのクロック数を数えるレジスタで、知りたい区間の前後を直接測る。サンプリングより正確だが、測る場所を自分で決める必要がある。</span></div>
+    <div class="card"><b>PC版との比較</b><span>同じ描画コードをMacでも動かし、変更の前後で全画素を比べる。画素が変わらないことの確認や、行数・上書き回数を数えるのに使う。</span></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-sample">
+  <div class="kind">動かして確かめる</div>
+  <h2 id="h-sample">サンプリングは標本の数でぶれる</h2>
+  <p>サンプリングは「ランダムに覗いた瞬間に何をしていたか」を数えるので、標本が少ないと割合がぶれます。下の図の灰色が本当の割合、色の棒が標本から見積もった割合です。標本の数を減らして「取り直す」を押すと、小さな項目ほど大きくぶれるのが分かります。</p>
+  <div class="ctrl"><label for="ns">標本の数</label><input type="range" id="ns" min="50" max="20000" value="1000" step="50"><b id="nsv"></b><button type="button" id="rs">取り直す</button></div>
+  <svg id="smp" viewBox="0 0 680 230" role="img" aria-label="本当の割合と標本から見積もった割合"></svg>
+</section>
+
+<section aria-labelledby="h-bench">
+  <h2 id="h-bench">比べ方: 同じ条件で、ダンス1周</h2>
+  <ul>
+    <li><b>時間を固定して進める</b>: 実際の経過時間ではなく、1フレームごとに必ず1/30秒進める。どの版も同じ2,744フレームを描くので、比べられる</li>
+    <li><b>ダンス1周を全部測る</b>: 場面によって重さが3倍近く違うので、一部の区間だけでは偏る</li>
+    <li><b>同じ時期に測ったものどうしで比べる</b>: 温度や他の要因で、日をまたぐと0.3ms前後ずれることがある</li>
+    <li><b>平均と 1% low の両方を見る</b>: 1% lowは、遅い方から1%のフレームの平均fps。カクつきの目安になる</li>
+  </ul>
+</section>
+
+<section aria-labelledby="h-traps">
+  <h2 id="h-traps">はまった罠</h2>
+  <div class="tbl"><table>
+    <tr><th>罠</th><th>何が起きたか</th><th>対策</th></tr>
+    <tr><td>古いビルド設定が残る</td><td>同じコードなのに、ビルド置き場によって0.33ms違った。昔の実験で書き換えた設定ファイルを元に戻したとき、更新時刻まで古くなり、作り直しが起きなかった</td><td>中身が前回と違えば作り直す。同じコードを2回測って一致を確認（19.85 / 19.85ms）</td></tr>
+    <tr><td>別のバイナリで読む</td><td>標本を取ったあと同じ置き場で別の版をビルドし、そのバイナリで番地を関数名に直していた。物理の「積分」が重く見えたが、実際は0.03ms</td><td>標本と一緒にバイナリも保存する</td></tr>
+    <tr><td>標本がずれる</td><td>割り込みは「待たされた命令の次」に当たることが多い。床の1行に38%が集まって見えたが、そこを速くしても変わらなかった</td><td>行単位の結果は目安にとどめ、サイクルカウンタで確かめる</td></tr>
+    <tr><td>短い区間・実時間で測る</td><td>面ごとの透明判定の省略が、実時間50秒の区間では+1.0%、固定時間・1周では+0.2%だった</td><td>固定時間・ダンス1周・同じ時期で比べる</td></tr>
+    <tr><td>8枚だけで「画素が同じ」</td><td>8場面の比較では差がなかったが、ダンス1周では169画素がマゼンタになっていた</td><td>全フレームで、起きてはいけないことを直接数える</td></tr>
+  </table></div>
+</section>
+
+<div class="next"><a href="physics.html">← 物理エンジン</a><a href="optimize.html">最適化 →</a></div>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const el=(n,a,p,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e;};
+const onTheme=f=>{matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',f);new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});};
+
+const TRUE=[['生成（三角形）',30],['描画（画素）',22],['物理',13],['床',11],['頂点',8],['三角形の準備',8],['待ち',5],['送信',3]];
+function sample(){
+  const n=+document.getElementById('ns').value; document.getElementById('nsv').textContent=n.toLocaleString()+'個';
+  const cnt=TRUE.map(()=>0); for(let i=0;i<n;i++){let r=Math.random()*100; for(let k=0;k<TRUE.length;k++){r-=TRUE[k][1]; if(r<0){cnt[k]++;break;}}}
+  const s=document.getElementById('smp'); s.innerHTML=''; const sc=12;
+  TRUE.forEach(([lab,p],i)=>{const y=8+i*26; el('text',{x:8,y:y+15},s,lab);
+    el('rect',{x:140,y:y,width:p*sc,height:9,fill:css('--soft'),stroke:css('--line')},s);
+    const est=cnt[i]/n*100; el('rect',{x:140,y:y+10,width:est*sc,height:9,fill:css('--a')},s);
+    el('text',{x:150+Math.max(p,est)*sc,y:y+16,class:'mono'},s,p+'% → '+est.toFixed(1)+'%');});
+}
+document.getElementById('ns').addEventListener('input',sample); document.getElementById('rs').addEventListener('click',sample);
+sample(); onTheme(sample);
+</script>
+</body></html>

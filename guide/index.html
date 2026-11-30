@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ESP32-S3でMMDを動かす</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f3f5f4; --panel:#ffffff; --ink:#1b2321; --muted:#5b6866; --line:#d3dbd9; --soft:#e7eeec;
+  --a:#178f6b; --a-soft:#d6efe6; --b:#c2582c; --b-soft:#f6e1d6; --c:#3b6fb0; --c-soft:#dce7f5; --d:#8a6a14; --d-soft:#f3e9cc;
+  --sans:"IBM Plex Sans JP","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121817; --panel:#1a2120; --ink:#e3ebe9; --muted:#93a3a0; --line:#2d3836; --soft:#243030;
+  --a:#3fbf95; --a-soft:#1d3a31; --b:#e88a5c; --b-soft:#3d2a20; --c:#7aa6e0; --c-soft:#1f2c3d; --d:#d9b44f; --d-soft:#3a3218; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121817; --panel:#1a2120; --ink:#e3ebe9; --muted:#93a3a0; --line:#2d3836; --soft:#243030;
+  --a:#3fbf95; --a-soft:#1d3a31; --b:#e88a5c; --b-soft:#3d2a20; --c:#7aa6e0; --c-soft:#1f2c3d; --d:#d9b44f; --d-soft:#3a3218; color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px}
+.wrap{max-width:860px;margin:0 auto;display:grid;gap:20px}
+nav.top{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+nav.top a{color:var(--muted);text-decoration:none}
+nav.top a:hover,nav.top a[aria-current]{color:var(--ink)}
+nav.top a[aria-current]{font-weight:600}
+h1{font-size:1.55rem;font-weight:600;margin:0;text-wrap:balance}
+h2{font-size:1.12rem;font-weight:600;margin:0;text-wrap:balance}
+h3{font-size:1rem;font-weight:600;margin:0}
+p{margin:0;max-width:68ch}
+.lead{color:var(--muted)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:12px;min-width:0}
+.kind{font-size:12px;letter-spacing:.04em;color:var(--muted)}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:var(--sans);font-size:12px;fill:var(--ink)}
+svg .m{fill:var(--muted)} svg .mono{font-family:var(--mono);font-size:11.5px}
+.fx{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-family:var(--mono);font-size:12.5px;padding:2px 10px;border-radius:999px;background:var(--a-soft);color:var(--a)}
+.pill.b{background:var(--b-soft);color:var(--b)} .pill.c{background:var(--c-soft);color:var(--c)} .pill.n{background:var(--soft);color:var(--muted)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--muted);white-space:nowrap}
+td.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+code{font-family:var(--mono);font-size:.9em}
+.note{font-size:13px;color:var(--muted)}
+.ctrl{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.ctrl input[type=range]{flex:1;min-width:140px}
+.ctrl b{font-family:var(--mono);font-weight:500;color:var(--ink);min-width:4.5em;text-align:right}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:6px;text-decoration:none;color:var(--ink)}
+.card:hover{border-color:var(--muted)}
+.card b{font-size:1.02rem} .card span{color:var(--muted);font-size:13.5px;line-height:1.6}
+ol,ul{margin:0;padding-left:1.3em;display:grid;gap:4px;max-width:68ch}
+.next{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.next a{color:var(--a)}
+button{font:inherit;font-size:13.5px;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+section{grid-template-columns:minmax(0,1fr)} @media (max-width:600px){section{overflow-x:auto} section svg{width:620px;max-width:none}}
+button[aria-pressed=true]{background:var(--a-soft);border-color:var(--a);color:var(--a)}
+</style>
+<div class="wrap">
+<nav class="top" aria-label="ページ"><a href="index.html" aria-current="page">全体像</a><a href="render.html">レンダリング</a><a href="memory.html">メモリマップ</a><a href="physics.html">物理エンジン</a><a href="profile.html">プロファイル</a><a href="optimize.html">最適化</a><a href="uv.html">UVのはみ出し</a></nav>
+
+<header style="display:grid;gap:8px">
+  <h1>ESP32-S3でMMDを動かす</h1>
+  <p class="lead">マイコン1個で、3Dモデルのダンスを物理演算つきで描いて液晶に出す。その仕組みと、速くするためにやったことを、図と実測値で順に説明します。</p>
+</header>
+
+<section aria-labelledby="h-hw">
+  <h2 id="h-hw">使っているもの</h2>
+  <p>ESP32-S3は、スマホの1万分の1くらいの力しかないマイコンです。そこにGPUはなく、3Dの計算も、画素を1つずつ塗るのも、すべてCPUがやります。</p>
+  <div class="tbl"><table>
+    <tr><th>CPU</th><td>Xtensa LX7 × 2コア、240MHz。浮動小数点は単精度、割り算と最小・最大の命令はない</td></tr>
+    <tr><th>内部RAM</th><td>512KB（自由に使えるのは約160KB）。速いが小さい</td></tr>
+    <tr><th>PSRAM</th><td>8MB、外付け、120MHz・8本。大きいがキャッシュ越しにしか速く読めない</td></tr>
+    <tr><th>キャッシュ</th><td>命令 32KB、データ 64KB（64バイト単位）</td></tr>
+    <tr><th>液晶</th><td>240×320、SPI 40MHz（全画面送ると約31ms）</td></tr>
+    <tr><th>モデル</th><td>初音ミク@七葉1052式: 4,784ポリゴン、頂点5,036、骨197本、剛体45個、テクスチャ4枚</td></tr>
+  </table></div>
+</section>
+
+<section aria-labelledby="h-flow">
+  <h2 id="h-flow">1フレームでやること</h2>
+  <ol>
+    <li><b>モーション</b>: ダンスのキーフレームから、今の時刻の骨の角度を補間する</li>
+    <li><b>IK・物理</b>: 足を床に合わせ（IK）、髪やスカートを剛体として揺らす</li>
+    <li><b>スキニング</b>: 骨の動きを頂点に反映する</li>
+    <li><b>頂点変換</b>: 頂点を画面の座標に変換する</li>
+    <li><b>振り分け</b>: 三角形を、画面を横に区切った帯（バンド）ごとに分ける</li>
+    <li><b>帯ごとに塗る</b>: 三角形を画素にして（ラスタライズ）、床を塗り、液晶へ送る</li>
+  </ol>
+  <svg id="tl" viewBox="0 0 680 190" role="img" aria-label="2コアの1フレームの時間の使い方"></svg>
+  <p class="note">320×480（速いバスを想定）の1フレーム20.8msを、2つのコアがそれぞれ何に使っているか（実機のサンプリングで測定）。塗る処理（生成と描画）がいちばん大きく、次が物理と床です。</p>
+</section>
+
+<section aria-labelledby="h-res">
+  <h2 id="h-res">どこまで速くなったか</h2>
+  <div class="tbl"><table>
+    <tr><th></th><th>最初</th><th>今</th></tr>
+    <tr><td>240×320（実際の液晶）</td><td class="n">31 fps</td><td class="n">65.5 fps</td></tr>
+    <tr><td>320×480（速いバス想定）</td><td class="n">40.5 fps</td><td class="n">56.0 fps</td></tr>
+  </table></div>
+  <p class="note">240×320の31fpsは最適化を始める前の値、65.5fpsはダンス1周の平均。</p>
+</section>
+
+<section aria-labelledby="h-read">
+  <h2 id="h-read">読む順番</h2>
+  <div class="cards">
+    <a class="card" href="render.html"><b>レンダリング</b><span>三角形を画素にするまで。帯に分ける理由、Zバッファ、テクスチャの読み方。</span></a>
+    <a class="card" href="memory.html"><b>メモリマップ</b><span>何をどこに置いたか。内部RAM・PSRAM・キャッシュの使い分け。</span></a>
+    <a class="card" href="physics.html"><b>物理エンジン</b><span>剛体・関節・衝突、2コアでの分担、なぜ1/60秒刻みか。</span></a>
+    <a class="card" href="profile.html"><b>プロファイル</b><span>どこが遅いかの測り方と、測定でハマった罠。</span></a>
+    <a class="card" href="optimize.html"><b>最適化</b><span>効いた最適化を1つずつ、絵と実測値で。</span></a>
+    <a class="card" href="uv.html"><b>UVのはみ出し</b><span>細い三角形でテクスチャ座標が飛ぶ現象を動かして確かめる。</span></a>
+  </div>
+</section>
+
+<div class="next"><span></span><a href="render.html">レンダリング →</a></div>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const el=(n,a,p,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e;};
+const onTheme=f=>{matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',f);new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});};
+
+function draw(){
+  const s=document.getElementById('tl'); s.innerHTML='';
+  const cores=[['コア0',[['物理',2.30,'--c'],['モーション・IK',1.58,'--c'],['頂点',1.70,'--d'],['描画（続き）',2.60,'--a'],['生成',8.22,'--a'],['床',2.82,'--b'],['送信・他',0.94,'--n'],['待ち',0.64,'--w']]],
+               ['コア1',[['物理',4.00,'--c'],['頂点',1.76,'--d'],['生成',10.50,'--a'],['描画',0.28,'--a'],['床',2.92,'--b'],['待ち',1.34,'--w']]]];
+  const total=20.8, x0=60, w=600, sc=w/total;
+  const fill=k=>k==='--n'?css('--soft'):k==='--w'?'none':css(k+'-soft'), stroke=k=>k==='--n'||k==='--w'?css('--line'):css(k);
+  cores.forEach(([name,segs],i)=>{
+    const y=18+i*58; el('text',{x:8,y:y+21},s,name); let x=x0;
+    segs.forEach(([lab,ms,k])=>{const ww=ms*sc; el('rect',{x:x,y:y,width:ww,height:32,fill:fill(k),stroke:stroke(k),'stroke-dasharray':k==='--w'?'3 3':''},s);
+      if(ww>lab.length*12+10) el('text',{x:x+ww/2,y:y+20,'text-anchor':'middle'},s,lab); x+=ww;});
+  });
+  for(let t=0;t<=20;t+=5){const x=x0+t*sc; el('line',{x1:x,y1:132,x2:x,y2:138,stroke:css('--muted')},s); el('text',{x:x,y:152,'text-anchor':'middle',class:'m'},s,t+'ms');}
+  const lg=[['青: 動き・物理','--c'],['黄: 頂点','--d'],['緑: 塗る','--a'],['赤: 床','--b']]; lg.forEach(([t,k],i)=>{el('rect',{x:60+i*150,y:166,width:12,height:12,fill:css(k+'-soft'),stroke:css(k)},s); el('text',{x:78+i*150,y:177},s,t);});
+}
+draw(); onTheme(draw);
+</script>
+</html>

@@ -17,6 +17,7 @@ small{color:var(--muted);font-size:12.5px;line-height:1.6;display:block}
 <body><div class="wrap">
 <h1>ESP32-S3 MMD ノート</h1>
 <p class="muted">ESP32-S3 で MMD のダンスを再生する描画エンジンの、高速化の記録です。</p>
+<div class="card"><a href="guide/">しくみの解説</a><p class="muted">レンダリング、メモリマップ、物理エンジン、プロファイル、最適化を、図と実測値でわかりやすく。</p></div>
 <div class="card"><a href="fps/">FPSの推移</a><p class="muted">最適化を1つ入れるごとに実機で測った平均FPSと 1% low。</p></div>
 <div class="card"><a href="web/">MMD レンダラ Web版</a><p class="muted">同じ描画コードを WebAssembly にしたもの。左が今の版、右に比較用の版を並べられます。</p></div>
 <div class="card"><a href="uv/">細い三角形とUVのはみ出し</a><p class="muted">面ごとの透明判定の省略が、まれにマゼンタの点を出す理由を動かして確かめる図。</p></div>
