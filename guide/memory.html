@@ -65,6 +65,18 @@ section{grid-template-columns:minmax(0,1fr)} @media (max-width:600px){section{ov
 .tldr b{color:var(--a)}
 .tldr p{max-width:none}
 button[aria-pressed=true]{background:var(--a-soft);border-color:var(--a);color:var(--a)}
+
+.puz{display:grid;gap:10px}
+.pzhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--muted)} .pzhead b{font-family:var(--mono);color:var(--ink);font-size:1.1rem}
+.pzbar{height:12px;background:var(--soft);border-radius:6px;overflow:hidden} #pzfill{height:100%;background:var(--a);transition:width .3s}
+#pzfill.over{background:var(--b)}
+.pzcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.pzlist{display:grid;gap:6px;min-height:60px;padding:8px;border:1px dashed var(--line);border-radius:8px}
+.pzitem{font:inherit;text-align:left;padding:7px 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.pzitem small{font-family:var(--mono);color:var(--muted)}
+#pzram .pzitem{border-color:var(--a);background:var(--a-soft)}
+.gmsg{font-family:var(--serif);font-size:16px;min-height:2.2em}
+@media (prefers-reduced-motion: reduce){#pzfill{transition:none}}
 </style>
 </head><body>
 <div class="wrap">
@@ -105,6 +117,19 @@ button[aria-pressed=true]{background:var(--a-soft);border-color:var(--a);color:v
     <tr><td>プログラムと定数</td><td class="n">680KB</td><td>実行</td><td>PSRAM（起動時にフラッシュから写す）</td></tr>
   </table></div>
   <p>表の下のほうには、本当は机に置きたいのに置けなかったものも混じっています。変換した頂点は、三角形を塗るたびにばらばらに読むので机向きですが、37KBぶんの続いた空きがどこにもありませんでした。メモリの話は、いつもこうした妥協の積み重ねです。</p>
+</section>
+
+<section class="prose" aria-labelledby="h-puz">
+  <h2 id="h-puz">遊んでみる: 机に何を置く？</h2>
+  <p>今度はあなたが置き場所を決める番です。机（内部RAM）に使える場所は、ほかの変数やドライバの分を除くと、ここでは220KB。データの札を押すと、机と書庫（PSRAM）のあいだを行き来します。机からあふれたらおしまい。1フレームの時間がいちばん短くなる置き方を探してください。</p>
+  <div class="puz">
+    <div class="pzhead"><span>机の使用量 <b id="pzkb">0</b> / 220KB</span><span>1フレーム <b id="pzms">—</b></span></div>
+    <div class="pzbar"><div id="pzfill"></div></div>
+    <div class="pzcols"><div><h3>机（内部RAM）</h3><div id="pzram" class="pzlist"></div></div><div><h3>書庫（PSRAM）</h3><div id="pzps" class="pzlist"></div></div></div>
+    <p id="pzmsg" class="gmsg" aria-live="polite"></p>
+    <div class="fx"><button type="button" id="pzreset">全部を書庫へ</button><button type="button" id="pzreal">実機の置き方を見る</button></div>
+  </div>
+  <p class="aside">時間は、実機で測った値をもとにした目安です。机に置いたときの得は、どれだけ頻繁に、どれだけばらばらに読むかで決まります。</p>
 </section>
 
 <section class="prose" aria-labelledby="h-line">
@@ -161,5 +186,39 @@ function lat(){
   rows.forEach(([t,c,k],i)=>{const y=10+i*32; el('text',{x:10,y:y+15},g,t); el('rect',{x:220,y:y,width:Math.max(3,c*2),height:20,fill:css(k+'-soft'),stroke:css(k)},g); el('text',{x:228+Math.max(3,c*2),y:y+15,class:'mono'},g,'約'+c+'サイクル');});
 }
 function all(){mm();lat();} all(); onTheme(all);
+
+const ITEMS=[
+ ['帯のバッファ',96,0,'dma','液晶へ送るDMAは、内部RAMからしか読めません。書庫に置くと、そもそも絵が出ません。'],
+ ['物理エンジンの状態',61,1.2,'','剛体と条件を1フレームに何千回も読み書きします。書庫に置くと、待ちだらけになります。'],
+ ['骨の行列',28,0.35,'','頂点ごとに骨を引くので、あちこち読みます。'],
+ ['頂点の対応表',10,0.15,'','小さいのに、三角形ごとに3回ずつばらばらに引かれます。'],
+ ['三角形の続き',55,0.05,'','意外にも、置き場所でほとんど速さが変わりませんでした。'],
+ ['変換した頂点',37,0.30,'','机向きのデータですが、実機では37KB続いた空きがありませんでした。'],
+ ['髪のテクスチャ',128,0.9,'','効き目は大きいのですが、1枚で机の半分以上を取ります。'],
+];
+const CAP=220, BEST=17.86, REAL=new Set([0,1,2,3]);
+let ram=new Set();
+const realCost=()=>{let c=0; ITEMS.forEach((it,i)=>{ if(!REAL.has(i)) c+=it[2]; }); return c;};
+function render(msg){
+  const r=document.getElementById('pzram'), p=document.getElementById('pzps'); r.innerHTML=''; p.innerHTML='';
+  let kb=0, cost=0, dma=false;
+  ITEMS.forEach((it,i)=>{ const inR=ram.has(i); if(inR) kb+=it[1]; else { cost+=it[2]; if(it[3]==='dma') dma=true; }
+    const b=document.createElement('button'); b.type='button'; b.className='pzitem'; b.innerHTML='<span>'+it[0]+'</span><small>'+it[1]+'KB</small>';
+    b.addEventListener('click',()=>{ if(ram.has(i)) ram.delete(i); else ram.add(i); render(it[4]); });
+    (inR?r:p).appendChild(b); });
+  const over=kb>CAP;
+  document.getElementById('pzkb').textContent=kb;
+  const f=document.getElementById('pzfill'); f.style.width=Math.min(100,kb/CAP*100)+'%'; f.classList.toggle('over',over);
+  const ms=BEST+cost-realCost();
+  document.getElementById('pzms').textContent= dma?'絵が出ない': over?'机からあふれた':(ms.toFixed(2)+'ms');
+  let m=msg||'';
+  if(!dma && !over && Math.abs(cost-realCost())<1e-9 && ram.size>0) m+=' これは実機と同じ置き方で、この条件での最速です。';
+  else if(!dma && !over && cost<realCost()) m+=' 実機より速い置き方を見つけました！';
+  document.getElementById('pzmsg').textContent=m.trim()||'札を押して、机に置くものを選んでください。';
+}
+document.getElementById('pzreset').addEventListener('click',()=>{ram=new Set(); render('全部を書庫に戻しました。帯のバッファがないと、絵が出ません。');});
+document.getElementById('pzreal').addEventListener('click',()=>{ram=new Set(REAL); render('実機の置き方です。');});
+render();
+
 </script>
 </body></html>

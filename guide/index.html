@@ -65,6 +65,21 @@ section{grid-template-columns:minmax(0,1fr)} @media (max-width:600px){section{ov
 .tldr b{color:var(--a)}
 .tldr p{max-width:none}
 button[aria-pressed=true]{background:var(--a-soft);border-color:var(--a);color:var(--a)}
+
+.game{display:grid;gap:12px}
+.meter{display:grid;gap:6px}
+.mbar{position:relative;height:18px;background:var(--soft);border-radius:9px;overflow:hidden}
+#mfill{position:absolute;left:0;top:0;bottom:0;background:var(--a);border-radius:9px;transition:width .35s ease}
+.goal{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--b)}
+.mnum{font-family:var(--mono);font-size:14px;color:var(--muted)} .mnum b{font-size:1.6rem;color:var(--ink);font-weight:500}
+.gcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.gcard{font:inherit;text-align:left;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:grid;gap:2px;line-height:1.5}
+.gcard small{color:var(--muted);font-size:12.5px}
+.gcard[aria-pressed=true]{border-color:var(--a);background:var(--a-soft)}
+.gcard.trap[aria-pressed=true]{border-color:var(--b);background:var(--b-soft)}
+.gcard .d{font-family:var(--mono);font-size:12.5px}
+.gmsg{font-family:var(--serif);font-size:16px;min-height:2.2em}
+@media (prefers-reduced-motion: reduce){#mfill{transition:none}}
 </style>
 <div class="wrap">
 <nav class="top" aria-label="ページ"><a href="index.html" aria-current="page">全体像</a><a href="render.html">レンダリング</a><a href="memory.html">メモリマップ</a><a href="physics.html">物理エンジン</a><a href="profile.html">プロファイル</a><a href="optimize.html">最適化</a><a href="uv.html">UVのはみ出し</a><a href="words.html">用語集</a></nav>
@@ -92,6 +107,19 @@ button[aria-pressed=true]{background:var(--a-soft);border-color:var(--a);color:v
   <p>ここまでが「形を決める」段階で、残りが「色を塗る」段階です。三角形を画面の帯ごとに仕分け、帯を1本ずつ塗っては液晶へ送ります。モデルのない場所には、最後に床を塗ります。下の図は、320×480で描いたある1フレームで、2つのコアがそれぞれ何に時間を使ったかを、実機で測ったものです。</p>
   <svg id="tl" viewBox="0 0 680 190" role="img" aria-label="2コアの1フレームの時間の使い方"></svg>
   <p>一目で分かるとおり、いちばん大きいのは緑の「塗る」部分で、半分以上を占めています。次に物理と床が続きます。速くしたければ、まず塗る部分に目を向けるべきだ、ということがこの図から読み取れます。</p>
+</section>
+
+<section class="prose" aria-labelledby="h-game">
+  <h2 id="h-game">遊んでみる: 55fpsを超えろ</h2>
+  <p>ここに、実際に試した工夫のカードが並んでいます。押すと、その工夫を入れたことになり、1フレームの時間が実測どおりに縮みます。320×480で、最初は24.67ms（40.5fps）。目標は55fpsです。</p>
+  <p>ただし、カードの中には罠が混じっています。理屈は正しそうなのに、実機で測ったら遅くなったものです。どれが罠かは、押してみるまで分かりません。</p>
+  <div id="game" class="game">
+    <div class="meter"><div class="mbar"><div id="mfill"></div><div class="goal" title="55fps"></div></div>
+      <div class="mnum"><b id="mfps">40.5</b> fps <span id="mms">24.67ms</span></div></div>
+    <div id="cards" class="gcards"></div>
+    <p id="gmsg" class="gmsg" aria-live="polite">カードを押して、工夫を入れてみてください。</p>
+    <button type="button" id="greset">最初からやり直す</button>
+  </div>
 </section>
 
 <section class="prose" aria-labelledby="h-res">
@@ -141,5 +169,44 @@ function draw(){
   const lg=[['青: 動き・物理','--c'],['黄: 頂点','--d'],['緑: 塗る','--a'],['赤: 床','--b']]; lg.forEach(([t,k],i)=>{el('rect',{x:60+i*150,y:166,width:12,height:12,fill:css(k+'-soft'),stroke:css(k)},s); el('text',{x:78+i*150,y:177},s,t);});
 }
 draw(); onTheme(draw);
+
+const CARDS=[
+ ['傾きを三角形ごとに1回','行ごとの割り算をやめる',-1.17,'いきなり1ms。三角形は平面なのだから、傾きはどの行でも同じでした。'],
+ ['三角形の準備を削る','表引き・前計算など4つ',-0.94,'小さな工夫も4つ集まれば1ms近く。地味ですが確実です。'],
+ ['重複した頂点をまとめる','5,036個を2,314個に',-1.09,'半分以上の頂点が、じつは同じ場所に重なっていました。'],
+ ['コードをPSRAMから実行','フラッシュより広い道へ',-0.78,'プログラムの置き場を変えただけで0.8ms。'],
+ ['ビルド設定を作り直す','最適化……ではない？',-1.08,'じつはこれ、工夫ではありません。計測用のビルドに古い設定が残っていたのを直しただけ。なのに効き目は上位です。測り方は大事。'],
+ ['画面内なら判定を省く','行ごとのクリップと透明判定',-0.43,'三角形全体で答えが決まる判定は、1回で十分でした。'],
+ ['画素ループを手書き','アセンブリで数命令削る',-0.22,'最後の数命令は、手で書くしかありませんでした。'],
+ ['書く前に先読み','キャッシュに先回り',-0.21,'書くのにも待ちがある。知っていれば隠せます。'],
+ ['残りのこまごま','プールや生成の取り分',-0.11,'このあたりから、1件0.1msの世界に入ります。'],
+ ['見た目を少しだけ譲る','髪と肌のテクスチャ半分など',-0.82,'最後の一押しは、見た目をほんの少し譲ってもらいました。'],
+ ['コンパイラを-O2に','控えめな最適化のほうが小さくて速い？',+0.56,'遅くなった！ 小さくなっても速くはなりませんでした。'],
+ ['手前から描く順に並べる','上書きの無駄を減らす',+0.90,'遅くなった！ 上書きは半分に減ったのに、並べ替えの手間がそれを上回りました。'],
+ ['コンパイラの最適化を一部切る','ループの回数計算を素直に',+0.60,'遅くなった！ 狙った所は良くなったのに、ほかの所が悪くなりました。'],
+ ['振り分けで裏向きを捨てる','早めに捨てれば得のはず',+0.20,'遅くなった！ 2つのコアが待ち合わせる段階に仕事を足してしまいました。'],
+];
+const BASE=24.67, GOAL=1000/55;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const order=shuffle(CARDS.map((_,i)=>i)); const on=new Set();
+function upd(msg){
+  let ms=BASE; on.forEach(i=>ms+=CARDS[i][2]); const fps=1000/ms;
+  document.getElementById('mfps').textContent=fps.toFixed(1); document.getElementById('mms').textContent=ms.toFixed(2)+'ms';
+  const lo=38, hi=60, pct=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+  document.getElementById('mfill').style.width=pct(fps)+'%'; document.querySelector('.goal').style.left=pct(55)+'%';
+  if(msg) document.getElementById('gmsg').textContent=msg+(ms<GOAL?'　—　55fps突破！ ':'');
+}
+function build(){
+  const box=document.getElementById('cards'); box.innerHTML='';
+  order.forEach(i=>{const c=CARDS[i]; const b=document.createElement('button'); b.type='button'; b.className='gcard'+(c[2]>0?' trap':''); b.setAttribute('aria-pressed',on.has(i));
+    b.innerHTML='<span>'+c[0]+'</span><small>'+c[1]+'</small><span class="d"></span>';
+    const d=b.querySelector('.d'); if(on.has(i)) d.textContent=(c[2]>0?'+':'')+c[2].toFixed(2)+'ms';
+    b.addEventListener('click',()=>{ if(on.has(i)){on.delete(i); b.setAttribute('aria-pressed',false); d.textContent=''; upd('取り消しました。');}
+      else{on.add(i); b.setAttribute('aria-pressed',true); d.textContent=(c[2]>0?'+':'')+c[2].toFixed(2)+'ms'; upd(c[3]);} });
+    box.appendChild(b);});
+}
+document.getElementById('greset').addEventListener('click',()=>{on.clear(); build(); upd('最初に戻しました。');});
+build(); upd();
+
 </script>
 </html>
