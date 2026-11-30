@@ -55,16 +55,22 @@ ol,ul{margin:0;padding-left:1.3em;display:grid;gap:4px;max-width:68ch}
 .next a{color:var(--a)}
 button{font:inherit;font-size:13.5px;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 section{grid-template-columns:minmax(0,1fr)} @media (max-width:600px){section{overflow-x:auto} section svg{width:620px;max-width:none}}
+.tldr{background:var(--a-soft);border-radius:10px;padding:14px 16px;display:grid;gap:6px}
+.tldr b{color:var(--a)}
+.tldr p{max-width:none}
 button[aria-pressed=true]{background:var(--a-soft);border-color:var(--a);color:var(--a)}
 </style>
 </head><body>
 <div class="wrap">
-<nav class="top" aria-label="ページ"><a href="index.html">全体像</a><a href="render.html" aria-current="page">レンダリング</a><a href="memory.html">メモリマップ</a><a href="physics.html">物理エンジン</a><a href="profile.html">プロファイル</a><a href="optimize.html">最適化</a><a href="uv.html">UVのはみ出し</a></nav>
+<nav class="top" aria-label="ページ"><a href="index.html">全体像</a><a href="render.html" aria-current="page">レンダリング</a><a href="memory.html">メモリマップ</a><a href="physics.html">物理エンジン</a><a href="profile.html">プロファイル</a><a href="optimize.html">最適化</a><a href="uv.html">UVのはみ出し</a><a href="words.html">用語集</a></nav>
 
 <header style="display:grid;gap:8px">
   <h1>レンダリング</h1>
   <p class="lead">GPUのないマイコンで、三角形を1画素ずつ塗るまで。キーワードは「帯（バンド）」「Zバッファ」「1行ずつ」です。</p>
 </header>
+
+<div class="tldr"><b>ひとことで</b><p>画面を細長い帯に切って、1本ずつ塗っては液晶へ送ります。三角形は1行ずつ、左から右へ画素を塗ります。手前か奥かは、画素ごとに覚えた「奥行き」と比べて決めます。</p></div>
+
 
 <section aria-labelledby="h-band">
   <div class="kind">なぜ帯に分けるか</div>

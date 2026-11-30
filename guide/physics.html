@@ -55,16 +55,22 @@ ol,ul{margin:0;padding-left:1.3em;display:grid;gap:4px;max-width:68ch}
 .next a{color:var(--a)}
 button{font:inherit;font-size:13.5px;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 section{grid-template-columns:minmax(0,1fr)} @media (max-width:600px){section{overflow-x:auto} section svg{width:620px;max-width:none}}
+.tldr{background:var(--a-soft);border-radius:10px;padding:14px 16px;display:grid;gap:6px}
+.tldr b{color:var(--a)}
+.tldr p{max-width:none}
 button[aria-pressed=true]{background:var(--a-soft);border-color:var(--a);color:var(--a)}
 </style>
 </head><body>
 <div class="wrap">
-<nav class="top" aria-label="ページ"><a href="index.html">全体像</a><a href="render.html">レンダリング</a><a href="memory.html">メモリマップ</a><a href="physics.html" aria-current="page">物理エンジン</a><a href="profile.html">プロファイル</a><a href="optimize.html">最適化</a><a href="uv.html">UVのはみ出し</a></nav>
+<nav class="top" aria-label="ページ"><a href="index.html">全体像</a><a href="render.html">レンダリング</a><a href="memory.html">メモリマップ</a><a href="physics.html" aria-current="page">物理エンジン</a><a href="profile.html">プロファイル</a><a href="optimize.html">最適化</a><a href="uv.html">UVのはみ出し</a><a href="words.html">用語集</a></nav>
 
 <header style="display:grid;gap:8px">
   <h1>物理エンジン</h1>
   <p class="lead">ツインテールやスカートが揺れるのは、剛体の物理演算です。PCのMMDやthree.jsが使うBullet物理エンジンと同じ考え方を、マイコン向けに小さく書き直しました。</p>
 </header>
+
+<div class="tldr"><b>ひとことで</b><p>揺れる髪やスカートは、つながった棒（剛体）として計算しています。「つながりが離れない」「めり込まない」という条件を、少しずつ直すのを10回くり返して形を整えます。</p></div>
+
 
 <section aria-labelledby="h-what">
   <h2 id="h-what">動かしているもの</h2>
